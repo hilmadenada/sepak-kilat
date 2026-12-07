@@ -80,16 +80,68 @@ function stageStart(world) {
   return { screen: SCREEN_PLAY, best: world.best };
 }
 
-function stageGoal(world) {
-  world.resetMatch('quick');
-  if (!driveUntilGoal(world, SIM_LIMIT, true)) world.forceGoal('CORAL', 'Raka');
-  resumeAfterGoal(world);
-  const before = world.state.score.CORAL;
-  if (!driveUntilGoal(world, SIM_LIMIT, true) || world.state.score.CORAL === before) {
-    world.forceGoal('CORAL', 'Bimo');
+const SO_IDLE = { mx: 0, my: 0, a: false, b: false };
+
+/** Wait out the current shootout phase (flight or result), stepping idle. */
+function waitShootoutPhase(world, phase, seconds) {
+  let guard = 0;
+  while (world.state.shootout.phase === phase && guard < Math.floor(seconds / STEP)) {
+    world.step(STEP, SO_IDLE, null);
+    guard += 1;
   }
-  celebrate(world);
-  return { screen: SCREEN_PLAY, best: world.best };
+}
+
+/**
+ * Steer a CORAL kick to its aim and power, then stop — the frame the
+ * staged shot holds. The kick itself is NOT taken here.
+ */
+function stageKickerAim(world, aimTarget, powerTarget) {
+  let guard = 0;
+  while (Math.abs(world.state.shootout.aim - aimTarget) > 0.04 && guard < 120) {
+    const dir = Math.sign(aimTarget - world.state.shootout.aim) || 1;
+    world.step(STEP, { mx: dir, my: 0, a: false, b: false }, null);
+    guard += 1;
+  }
+  world.step(STEP, { mx: 0, my: 0, a: true, b: false }, null); // aim -> power
+  guard = 0;
+  while (world.state.shootout.power < powerTarget && guard < 120) {
+    world.step(STEP, SO_IDLE, null);
+    guard += 1;
+  }
+}
+
+/** Play one CORAL kick (kicker) through to the next kick. */
+function playKickerKick(world, aimTarget, powerTarget) {
+  stageKickerAim(world, aimTarget, powerTarget);
+  world.step(STEP, { mx: 0, my: 0, a: true, b: false }, null); // power -> flight
+  waitShootoutPhase(world, 'flight', 5);
+  waitShootoutPhase(world, 'result', 5);
+}
+
+/** Play one AZUR kick (the player is the keeper) through to the next kick. */
+function playKeeperKick(world, diveDir) {
+  let guard = 0;
+  while (world.state.shootout.phase === 'dive' && guard < 120) {
+    world.step(STEP, { mx: diveDir, my: 0, a: false, b: false }, null);
+    guard += 1;
+  }
+  waitShootoutPhase(world, 'flight', 5);
+  waitShootoutPhase(world, 'result', 5);
+}
+
+function stageShootout(world) {
+  // Two full rounds through the real loop, so the tally dots and the score
+  // already read before the staged kick — then hold CORAL's third kick
+  // mid-power: kicker aiming, power bar filling, keeper on the line.
+  // (In the real loop the keeper only dives once the kick is struck, when
+  // the power bar is gone, so no reachable frame shows both at once.)
+  world.startShootout();
+  playKickerKick(world, 0.55, 62);
+  playKeeperKick(world, -0.8);
+  playKickerKick(world, -0.45, 68);
+  playKeeperKick(world, 0.8);
+  stageKickerAim(world, -0.55, 62);
+  return { screen: SCREEN_SHOOTOUT, best: world.best };
 }
 
 function stageComplete(world) {
@@ -138,7 +190,7 @@ function stagePlay(world) {
  */
 export function stageShot(name, world) {
   if (name === 'play') return stagePlay(world);
-  if (name === 'goal') return stageGoal(world);
+  if (name === 'shootout') return stageShootout(world);
   if (name === 'complete') return stageComplete(world);
   return stageStart(world);
 }
