@@ -36,6 +36,9 @@ export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   canvas.width = VIEW.width;
   canvas.height = VIEW.height;
+  // The screen drawn by the previous frame; the title→other transition
+  // is where the attract-banner ghost is erased (see draw()).
+  let lastScreen = null;
 
   function drawCrowd(state) {
     // Stands: dark banks above and below the pitch, full of shimmering dots.
@@ -551,6 +554,19 @@ export function createRenderer(canvas) {
   }
 
   function draw(state, screen, ui) {
+    // Leaving the title screen erases the two 6px strips (y 104–110 and
+    // 618–624) the crowd and pitch fills never paint: anything drawn there
+    // on the title — the attract banner (y=108) and the bottom hint
+    // (y=626) — would otherwise ghost onto the next screen, half-visible
+    // behind the new HUD (seen behind the shootout HUD). The erase runs
+    // only on the title→other transition, so a staged shot — painted twice
+    // on one screen, with no transition — is pixel-identical.
+    if (lastScreen === SCREEN_TITLE && screen !== SCREEN_TITLE) {
+      ctx.fillStyle = PALETTE.stand;
+      ctx.fillRect(0, PITCH.y - 14, VIEW.width, 6); // y 104–110
+      ctx.fillRect(0, PITCH.y + PITCH.height + 8, VIEW.width, 6); // y 618–624
+    }
+    lastScreen = screen;
     ctx.save();
     // Screen shake, from the frame counter so shots stay deterministic.
     if (state.shake > 0) {
