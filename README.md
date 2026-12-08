@@ -1,10 +1,10 @@
 # Sepak Kilat — 3v3 Arcade Soccer
 
-[![make.fun](https://make.fun/badge.svg)](https://make.fun/c/best-soccer-game-20261207-1600)
-[![Bounty](https://make.fun/badge-bounty.svg)](https://make.fun/c/best-soccer-game-20261207-1600)
-[![Built with AI](https://make.fun/badge-ai.svg)](https://make.fun)
+[![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/hilmadenada/sepak-kilat/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/hilmadenada/sepak-kilat/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 
-**Bounty:** [Make the best soccer game](https://make.fun/c/best-soccer-game-20261207-1600) — $100 USDC, 50 paid places, 1st $20. No entry fee.
+**Bounty:** [Make the best soccer game](https://make.fun/bounty/best-soccer-game-20261207-1600) — $100 USDC, 50 paid places, 1st $20. No entry fee.
 
 A floodlit night derby: CORAL vs AZUR, 3v3 on a walled top-down pitch, 90-second matches, golden goal on a draw. Chase the loose ball, dribble with a soft touch, shoot (aim bends with the held direction) or pass — or, without the ball, slide in with a tackle and switch to the teammate nearest the ball. Goals bring hit-stop, a stadium flash, confetti in the scorer's colour, a jumping crowd, a big italic GOOOL! banner and a three-note horn, all synthesized live with Web Audio.
 
