@@ -391,9 +391,25 @@ export function createRenderer(canvas) {
   }
 
   function drawOver(state, ui) {
-    ctx.fillStyle = 'rgba(6,10,22,0.48)';
+    // A light veil, so the final pitch (players, ball, crowd) still reads
+    // behind the result: the old 0.48 veil turned the whole frame dark
+    // (the end frame was 55.1% visible, near the dead-frame line).
+    ctx.fillStyle = 'rgba(6,10,22,0.22)';
     ctx.fillRect(0, 0, VIEW.width, VIEW.height);
-    const panel = { x: 300, y: 110, w: 680, h: 500 };
+    // Celebration confetti across the stands (deterministic dots, so the
+    // staged frame is stable): bright specks where the frame was darkest.
+    const confettiColours = ['#ffc93c', '#ff5a4e', '#fff3e8', '#37d67a', '#2f7bff'];
+    for (let i = 0; i < 200; i += 1) {
+      const top = hash01(i * 3 + 23) < 0.5;
+      const x = 14 + hash01(i * 3 + 11) * (VIEW.width - 28);
+      const y = top
+        ? 10 + hash01(i * 3 + 29) * 82
+        : 626 + hash01(i * 3 + 31) * 80;
+      const s = 8 + hash01(i * 3 + 37) * 10;
+      ctx.fillStyle = confettiColours[i % confettiColours.length];
+      ctx.fillRect(x, y, s, s);
+    }
+    const panel = { x: 170, y: 110, w: 940, h: 500 };
     // A bright panel: the result must read at 250x93, where a dark navy
     // box is invisible.
     ctx.fillStyle = '#2f4d80';
@@ -422,6 +438,10 @@ export function createRenderer(canvas) {
     ctx.fillStyle = PALETTE.muted;
     ctx.font = `700 17px ${FONT_BODY}`;
     ctx.fillText(state.mode === 'shootout' ? 'PENALTY SHOOTOUT' : state.goldenGoal ? 'GOLDEN GOAL' : 'FULL TIME · 90 DETIK', VIEW.width / 2, panel.y + 208);
+    // Gold divider across the wide panel: a bright horizontal read at
+    // 250x93, separating the result from the scorers.
+    ctx.fillStyle = PALETTE.gold;
+    ctx.fillRect(panel.x + 60, panel.y + 228, panel.w - 120, 3);
     // Goalscorers.
     ctx.textAlign = 'left';
     ctx.font = `700 19px ${FONT_BODY}`;
